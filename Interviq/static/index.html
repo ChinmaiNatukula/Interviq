@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interviq - AI Mock Interview Simulator</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <header>
+        <a href="/" class="logo">
+            <span class="logo-icon">🤖</span>
+            <span>Interviq</span>
+        </a>
+        <button id="theme-toggle" class="theme-btn" aria-label="Toggle Theme">☀️</button>
+    </header>
+
+    <main class="main-container">
+        <div class="hero-section">
+            <h2 class="text-glow">End-to-End Agentic Mock Interviews</h2>
+            <p>Elevate your preparation with stateful Multi-Agent hiring simulations tailored directly to your resume, code skills, and verbal communication.</p>
+        </div>
+
+        <div class="setup-grid">
+            <!-- Resume Uploader Section -->
+            <section class="glass-panel" aria-labelledby="uploader-title">
+                <h3 id="uploader-title" style="margin-bottom: 20px;">Upload Candidate Profile</h3>
+                
+                <form id="start-interview-form" enctype="multipart/form-data">
+                    <div class="drop-zone" id="resume-drop-zone">
+                        <span class="drop-icon">📄</span>
+                        <p>Drag and drop your PDF resume here, or <strong>browse files</strong></p>
+                        <input type="file" id="resume-file" name="resume" class="file-input" accept=".pdf">
+                    </div>
+                    
+                    <div class="selected-file-banner" id="file-banner">
+                        <span id="file-name-display">resume.pdf</span>
+                        <button type="button" id="remove-file-btn" class="btn-secondary" style="padding: 4px 8px; font-size: 12px; margin-left: 10px;">Remove</button>
+                    </div>
+
+                    <div style="text-align: center; margin: 20px 0; color: var(--text-secondary);">— OR —</div>
+
+                    <div class="form-group">
+                        <label for="resume-text">Paste Resume Text / Professional Bio</label>
+                        <textarea id="resume-text" name="resume_text" class="form-control" placeholder="Paste your CV content, list of tech skills, or employment history details..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="target-role">Target Interview Role</label>
+                        <input type="text" id="target-role" name="role" class="form-control" value="Software Engineer" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="seniority">Seniority Level</label>
+                        <select id="seniority" name="seniority" class="form-control">
+                            <option value="Junior">Junior (Easy Coding Challenges)</option>
+                            <option value="Mid-Level" selected>Mid-Level (Medium Coding Challenges)</option>
+                            <option value="Senior">Senior (Hard Coding Challenges)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn-primary" style="margin-top: 10px;">
+                        <span>Initiate Interview Session</span>
+                        <span>➔</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Agent Details Section -->
+            <section class="glass-panel" aria-labelledby="agents-title">
+                <h3 id="agents-title" style="margin-bottom: 20px;">Collaborative Multi-Agent Architecture</h3>
+                
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <div style="border-left: 3px solid var(--accent-color); padding-left: 15px;">
+                        <h4 style="color: var(--text-primary); margin-bottom: 5px;">🤖 Resume & Question Planner Agent</h4>
+                        <p style="color: var(--text-secondary); font-size: 14px;">Extracts core capabilities and customizes target-specific MCQ sheets and sandbox coding challenges calibrated for your experience level.</p>
+                    </div>
+
+                    <div style="border-left: 3px solid var(--success); padding-left: 15px;">
+                        <h4 style="color: var(--text-primary); margin-bottom: 5px;">⚡ Stateful Adaptive Evaluator</h4>
+                        <p style="color: var(--text-secondary); font-size: 14px;">Evaluates responses in real-time. Scales technical difficulty (Easy ➔ Medium ➔ Hard) and dynamically shifts topics based on individual grading feedback.</p>
+                    </div>
+
+                    <div style="border-left: 3px solid #ff007f; padding-left: 15px;">
+                        <h4 style="color: var(--text-primary); margin-bottom: 5px;">🔬 Synthesis & Evaluation Panel</h4>
+                        <p style="color: var(--text-secondary); font-size: 14px;">Aggregates scores across all simulation tasks: multiple choice conceptual test, sandbox execution run checks, and verbal conversational speech logs.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Loading Overlay Spinner -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <h3 id="loading-msg">Planning Custom Interview Curriculum...</h3>
+        <p style="color: var(--text-secondary); margin-top: 10px; font-size: 14px;">Running multi-agent analysis on candidate profile</p>
+    </div>
+
+    <!-- Main Module JS Bootstrapper -->
+    <script type="module">
+        import { initTheme } from "/static/js/theme.js";
+        
+        initTheme();
+
+        // Uploader DOM Logic
+        const dropZone = document.getElementById("resume-drop-zone");
+        const fileInput = document.getElementById("resume-file");
+        const fileBanner = document.getElementById("file-banner");
+        const fileNameDisplay = document.getElementById("file-name-display");
+        const removeFileBtn = document.getElementById("remove-file-btn");
+        const textResume = document.getElementById("resume-text");
+
+        dropZone.addEventListener("click", () => fileInput.click());
+
+        dropZone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            dropZone.classList.add("dragover");
+        });
+
+        dropZone.addEventListener("dragleave", () => {
+            dropZone.classList.remove("dragover");
+        });
+
+        dropZone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            dropZone.classList.remove("dragover");
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                handleFileSelection(e.dataTransfer.files[0]);
+            }
+        });
+
+        fileInput.addEventListener("change", () => {
+            if (fileInput.files.length) {
+                handleFileSelection(fileInput.files[0]);
+            }
+        });
+
+        removeFileBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            fileInput.value = "";
+            fileBanner.style.display = "none";
+            dropZone.style.display = "block";
+            textResume.disabled = false;
+        });
+
+        function handleFileSelection(file) {
+            fileNameDisplay.textContent = file.name;
+            dropZone.style.display = "none";
+            fileBanner.style.display = "flex";
+            textResume.disabled = true; // resume file is primary
+        }
+
+        // Form Submit API dispatching
+        const form = document.getElementById("start-interview-form");
+        const overlay = document.getElementById("loading-overlay");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            overlay.style.display = "flex";
+
+            const formData = new FormData(form);
+
+            try {
+                const response = await fetch("/api/start-interview", {
+                    method: "POST",
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error("HTTP failure initiating interview simulation.");
+                }
+
+                const data = await response.json();
+                
+                // Store initial setup payload in sessionStorage to build the stages
+                sessionStorage.setItem("interviq_session_id", data.session_id);
+                sessionStorage.setItem("interviq_mcqs", JSON.stringify(data.mcqs));
+                sessionStorage.setItem("interviq_challenges", JSON.stringify(data.coding_challenges));
+                sessionStorage.setItem("interviq_initial_verbal", data.initial_verbal_question);
+                sessionStorage.setItem("candidate_info", JSON.stringify(data.candidate_info));
+
+                // Navigate to interview page
+                window.location.href = "/interview";
+            } catch (err) {
+                alert("Error starting interview session: " + err.message);
+                overlay.style.display = "none";
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interviq - Evaluation Scorecard</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <!-- html2pdf dependency for client-side PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <header class="no-print">
+        <a href="/" class="logo">
+            <span class="logo-icon">🤖</span>
+            <span>Interviq</span>
+        </a>
+        <button id="theme-toggle" class="theme-btn" aria-label="Toggle Theme">☀️</button>
+    </header>
+
+    <main class="main-container">
+        <!-- PDF Export target content (what gets printed) -->
+        <div id="scorecard-print-area" class="glass-panel" style="padding: 40px; margin-bottom: 30px;">
+            <div class="scorecard-header">
+                <div>
+                    <h2 class="text-glow" style="font-size: 36px; margin-bottom: 5px;">Evaluation Scorecard</h2>
+                    <p style="color: var(--text-secondary);" id="candidate-header-details">Candidate details loading...</p>
+                </div>
+                
+                <div class="scorecard-main-score">
+                    <div>
+                        <div style="font-size: 14px; color: var(--text-secondary); text-align: right;">MATCH ASSESSMENT</div>
+                        <h4 id="overall-rating-label" style="color: var(--accent-color); font-size: 20px; text-align: right; margin-top: 2px;">Strong Match</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Score breakdown grid -->
+            <div class="scorecard-summary-grid">
+                <div class="scorecard-stat">
+                    <span style="font-size: 14px; font-weight: 600; color: var(--text-secondary);">Stage 1: Concept MCQ</span>
+                    <div class="scorecard-stat-val" id="mcq-final-score">--/100</div>
+                </div>
+                <div class="scorecard-stat">
+                    <span style="font-size: 14px; font-weight: 600; color: var(--text-secondary);">Stage 2: Sandbox Exec</span>
+                    <div class="scorecard-stat-val" id="coding-final-score">--/100</div>
+                </div>
+                <div class="scorecard-stat">
+                    <span style="font-size: 14px; font-weight: 600; color: var(--text-secondary);">Stage 3: Verbal Speech</span>
+                    <div class="scorecard-stat-val" id="verbal-final-score">--/10</div>
+                </div>
+            </div>
+
+            <!-- Qualitative breakdown sections -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 40px;">
+                <div>
+                    <h4 style="border-bottom: 2px solid var(--glass-border); padding-bottom: 8px; margin-bottom: 15px; color: var(--success);">🌟 Key Strengths</h4>
+                    <ul class="feedback-bullets" id="strengths-list">
+                        <!-- strengths populated dynamically -->
+                    </ul>
+                </div>
+                <div>
+                    <h4 style="border-bottom: 2px solid var(--glass-border); padding-bottom: 8px; margin-bottom: 15px; color: var(--danger);">📈 Areas of Improvement</h4>
+                    <ul class="feedback-bullets" id="improvements-list">
+                        <!-- improvements populated dynamically -->
+                    </ul>
+                </div>
+            </div>
+
+            <div style="margin-top: 45px;">
+                <h4 style="border-bottom: 2px solid var(--glass-border); padding-bottom: 8px; margin-bottom: 15px;">💡 Career & Technology Recommendations</h4>
+                <p id="recommendations-box" style="font-size: 15px; line-height: 1.6; color: var(--text-secondary);">
+                    Loading recommendations...
+                </p>
+            </div>
+
+            <div style="margin-top: 40px;">
+                <h4 style="border-bottom: 2px solid var(--glass-border); padding-bottom: 8px; margin-bottom: 15px;">🗺️ Step-by-Step Development Roadmap</h4>
+                <div id="roadmap-box" style="display: flex; flex-direction: column; gap: 15px; margin-top: 15px;">
+                    <!-- roadmap items populated dynamically -->
+                </div>
+            </div>
+
+            <div style="margin-top: 40px; text-align: center; border-top: 1px solid var(--glass-border); padding-top: 20px; font-size: 12px; color: var(--text-secondary);">
+                Report generated automatically by Interviq Multi-Agent Evaluator Panel. Public reference hash verified.
+            </div>
+        </div>
+
+        <!-- Sharing and export actions panel (hidden in PDF output print) -->
+        <div class="glass-panel no-print" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+            <div style="display: flex; gap: 15px;">
+                <button id="download-pdf-btn" class="btn-primary" style="width: auto;">
+                    📥 Export PDF Scorecard
+                </button>
+                <button id="share-link-btn" class="btn-secondary">
+                    🔗 Copy Share Link
+                </button>
+            </div>
+            
+            <form id="email-report-form" style="display: flex; gap: 10px; align-items: center; max-width: 400px; flex-grow: 1;">
+                <input type="email" id="recipient-email" class="form-control" placeholder="Send scorecard copy to email..." required>
+                <button type="submit" class="btn-primary" style="width: auto; padding: 12px 20px; white-space: nowrap;">Send Email</button>
+            </form>
+        </div>
+    </main>
+
+    <!-- Loading overlay spinner -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <h3 id="loading-msg">Generating PDF Scorecard...</h3>
+        <p style="color: var(--text-secondary); margin-top: 10px; font-size: 14px;">Please wait while we format document layouts</p>
+    </div>
+
+    <!-- Script loading -->
+    <script type="module" src="/static/js/scorecard.js"></script>
+</body>
+</html>

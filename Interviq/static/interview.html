@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interviq - Simulator Dashboard</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <header>
+        <a href="/" class="logo">
+            <span class="logo-icon">🤖</span>
+            <span>Interviq</span>
+        </a>
+        
+        <!-- Stage tracker indicators -->
+        <div class="stage-tracker" id="stage-tracker">
+            <div class="stage-step active" id="step-1">
+                <span class="step-num">1</span>
+                <span>MCQs</span>
+            </div>
+            <div class="stage-step" id="step-2">
+                <span class="step-num">2</span>
+                <span>Sandbox</span>
+            </div>
+            <div class="stage-step" id="step-3">
+                <span class="step-num">3</span>
+                <span>Verbal</span>
+            </div>
+        </div>
+
+        <button id="theme-toggle" class="theme-btn" aria-label="Toggle Theme">☀️</button>
+    </header>
+
+    <main class="main-container">
+        <!-- STAGE 1: MCQ PANEL -->
+        <section id="mcq-stage" class="glass-panel mcq-container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 id="mcq-title">Stage 1: Conceptual Assessment</h3>
+                <span id="mcq-q-count" style="font-weight: 600; color: var(--accent-color);">Question 1 of 8</span>
+            </div>
+            
+            <div class="progress-track">
+                <div class="progress-fill" id="mcq-progress"></div>
+            </div>
+
+            <!-- Dynamic MCQ Cards Mount -->
+            <div id="mcq-card-mount"></div>
+
+            <div class="mcq-nav-buttons">
+                <button id="mcq-prev-btn" class="btn-secondary" disabled>Previous</button>
+                <button id="mcq-next-btn" class="btn-primary" style="width: auto; padding: 12px 30px;">Next Question</button>
+            </div>
+        </section>
+
+        <!-- STAGE 2: CODING SANDBOX PANEL -->
+        <section id="coding-stage" class="glass-panel" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                <div>
+                    <h3>Stage 2: Logic Coding Sandbox</h3>
+                    <p style="color: var(--text-secondary); font-size: 14px;">Select a problem tab, write Python code, and verify it against test cases.</p>
+                </div>
+                <div style="display: flex; gap: 10px;" id="problem-selector-tabs">
+                    <!-- Tabs will be rendered here -->
+                </div>
+            </div>
+
+            <div class="coding-layout">
+                <!-- Left: Code Editor -->
+                <div class="code-editor-container">
+                    <div class="editor-header">
+                        <span style="font-family: monospace; font-size: 13px; color: var(--text-secondary);">editor.py (Python 3)</span>
+                        <span style="font-size: 12px; background: rgba(0, 230, 118, 0.1); color: var(--success); padding: 2px 8px; border-radius: 4px;" id="editor-difficulty-tag">Easy</span>
+                    </div>
+                    <textarea id="code-editor" class="editor-textarea" spellcheck="false" autocomplete="off" placeholder="Write code here..."></textarea>
+                </div>
+
+                <!-- Right: Description, Console & Tests -->
+                <div class="sandbox-output">
+                    <!-- Problem Description panel -->
+                    <div class="glass-panel" style="flex: 1; padding: 20px; overflow-y: auto; background: rgba(0,0,0,0.15);">
+                        <h4 id="problem-title" style="margin-bottom: 10px;">FizzBuzz List</h4>
+                        <div id="problem-description" style="font-size: 14px; line-height: 1.6; color: var(--text-secondary);">
+                            Description loading...
+                        </div>
+                    </div>
+
+                    <!-- Console logs panel -->
+                    <div class="console-panel">
+                        <div class="console-header">
+                            <span>Test Execution Results</span>
+                            <span id="run-status" style="font-size: 12px; color: var(--text-secondary);">Idle</span>
+                        </div>
+                        <div class="console-output-text" id="console-output">
+                            Run code to see test outcomes.
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 15px;">
+                        <button id="run-code-btn" class="btn-secondary" style="flex: 1;">Run Tests</button>
+                        <button id="submit-code-btn" class="btn-primary" style="flex: 1;">
+                            <span>Submit Sandbox</span>
+                            <span>➔</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STAGE 3: VIDEO VERBAL INTERVIEW PANEL -->
+        <section id="verbal-stage" class="glass-panel" style="display: none;">
+            <div style="margin-bottom: 25px;">
+                <h3>Stage 3: Video Verbal Interview</h3>
+                <p style="color: var(--text-secondary); font-size: 14px;">Answer the questions spoken by the AI interviewer. Use your microphone to reply.</p>
+            </div>
+
+            <div class="verbal-layout">
+                <!-- Left panel: Avatar container and feedback dialogue history -->
+                <div class="glass-panel" style="display: flex; flex-direction: column; background: rgba(0,0,0,0.15); height: 500px; justify-content: space-between;">
+                    <div class="video-container">
+                        <div class="interviewer-avatar">
+                            <span>🤖</span>
+                        </div>
+                        <div class="avatar-speech-status">
+                            <span class="status-dot speaking" id="interviewer-status-dot"></span>
+                            <span id="avatar-status-label">Speaking...</span>
+                        </div>
+                        <div class="webcam-overlay">
+                            <!-- Styled to look like candidate webcam feed -->
+                            <div style="width: 100%; height: 100%; background: #222; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                                👤
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Voice Wave Indicator -->
+                    <div class="voice-wave" id="voice-wave-container">
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                    </div>
+
+                    <!-- Conversation bubble transcripts -->
+                    <div class="dialogue-history" id="dialogue-history">
+                        <!-- Initial items loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Right panel: Controls, transcript viewer, progress evaluation feedback -->
+                <div class="glass-panel" style="display: flex; flex-direction: column; justify-content: space-between;">
+                    <div style="flex-grow: 1;">
+                        <h4 style="margin-bottom: 12px; color: var(--text-primary);" id="verbal-q-title">Question 1 of 6</h4>
+                        
+                        <div class="glass-panel" style="background: rgba(0,0,0,0.2); padding: 18px; margin-bottom: 20px;">
+                            <p style="font-size: 16px; font-weight: 500; line-height: 1.5; color: var(--text-primary);" id="verbal-question-text">
+                                Can you tell me about your experience working with core technologies listed in your profile?
+                            </p>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 15px;">
+                            <label style="display: flex; justify-content: space-between; align-items: center;">
+                                <span>Speech-to-Text Live Transcript Preview</span>
+                                <span id="recording-indicator-label" style="font-size: 12px; color: var(--danger); font-weight: 600; display: none; align-items: center; gap: 5px;">
+                                    <span class="status-dot" style="background: var(--danger);"></span> Recording...
+                                </span>
+                            </label>
+                            <textarea id="stt-preview" class="form-control" placeholder="Your voice transcript will appear here. Press 'Record Response' to begin speaking..." style="min-height: 150px; font-size: 15px; line-height: 1.5;" readonly></textarea>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 15px;">
+                        <button id="toggle-record-btn" class="btn-primary" style="background: linear-gradient(135deg, var(--danger) 0%, #d32f2f 100%); box-shadow: 0 0 15px rgba(255,23,68,0.3);">
+                            🎙️ Record Response
+                        </button>
+                        <button id="submit-verbal-btn" class="btn-primary" style="background: linear-gradient(135deg, var(--accent-color) 0%, #6d28d9 100%);" disabled>
+                            <span>Submit Response</span>
+                            <span>➔</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Loading overlay spinner -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <h3 id="loading-msg">Processing stage details...</h3>
+        <p style="color: var(--text-secondary); margin-top: 10px; font-size: 14px;">Interviq Agents updating session state</p>
+    </div>
+
+    <!-- Main Module Orchestration JS script -->
+    <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
